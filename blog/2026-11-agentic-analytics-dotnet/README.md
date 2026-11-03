@@ -78,13 +78,14 @@ In ASP.NET Core, the semantic layer maps every dimension to a typed lambda expre
 ```csharp
 Time("year", "Order year", "Calendar year of the order date.", s => s.OrderYear),
 Text("country", "Country", "Country of the sales territory.", s => s.SalesTerritoryCountry, listValues: true),
-Text("reseller", "Reseller", "Name of the reseller company. Empty for online sales.", s => s.ResellerName, listValues: false),
+Text("reseller", "Reseller", "Name of the reseller company. Grouping by it covers reseller sales only.", s => s.ResellerName, listValues: false, skipsEmpty: true),
 
 new("revenue", "Revenue", "Sum of the sales amount.", "USD",
     g => Math.Round(g.Sum(s => s.SalesAmount) ?? 0m, 2)),
 ```
 
 `listValues` decides whether the allowed values of a dimension go into the system prompt: the countries do, the resellers do not, because there are too many of them.
+`skipsEmpty` leaves out the order lines without a value when the result is grouped by that dimension: online sales have no reseller, and a nameless group holding all of them would be the biggest "reseller" in every ranking.
 
 At runtime, the requested dimensions are combined into one `GroupBy` key with the `System.Linq.Expressions` API, and Entity Framework Core translates the result into parameterized SQL:
 
