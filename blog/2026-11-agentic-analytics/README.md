@@ -74,11 +74,11 @@ This series takes the idea a good deal further, with its own demo:
 - **Models:** Claude, GPT, Gemini and Mistral, in both backends.
 - **Practice:** a traffic window that shows every message, fine-tuning of the defaults, and tests that run without a model.
 
-The difference in the data shapes much of the rest.
-For a live workshop, Manfred deliberately kept the data simple: one flat table with one row per purchased item, exported from BigQuery in that form.
-His agent may aggregate any column of it, read single rows, and compute further with [JSONata](https://jsonata.org/) expressions.
-AdventureWorksDW holds fictitious data, but it is built like a real data warehouse: the facts and their dimensions are spread over many tables, and next to them sit employees, customers as private persons and other data that has to stay out.
-That is why this demo needs a view that brings the tables together, and a semantic layer that only offers what someone has approved.
+> **The biggest difference to Manfred's demo: the data.**
+> For a live workshop, Manfred deliberately kept them simple: real, obfuscated purchases in one flat table with one row per purchased item, exported from BigQuery in that form.
+> His agent may aggregate any column, read single rows, and compute further with [JSONata](https://jsonata.org/) expressions that it writes itself.
+> AdventureWorksDW holds fictitious data, but it is built like a real data warehouse: the facts and their dimensions are spread over many tables, and next to them sit employees, customers as private persons and other data that has to stay out.
+> That is why this demo needs a view that brings the tables together, and a semantic layer that only offers what someone has approved: the model chooses from named measures and dimensions, never sees single sales rows, and runs no code of its own.
 
 ## What We Build
 
