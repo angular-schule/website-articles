@@ -67,12 +67,18 @@ The chat is only the input channel; the result is the dashboard that the user an
 
 This series takes the idea a good deal further, with its own demo:
 
-- **Data:** a classic data warehouse (AdventureWorksDW) in SQL Server or PostgreSQL instead of an analytics export in DuckDB, and data about people that must never reach the model.
+- **Data:** a classic data warehouse (AdventureWorksDW) in SQL Server or PostgreSQL instead of one flat table in DuckDB, and data about people that must never reach the model.
 - **Backends:** two interchangeable stacks with one HTTP contract, ASP.NET Core with Entity Framework Core, or NestJS with Drizzle.
 - **Agents:** Mastra and the Microsoft Agent Framework, inside the backend or as a separate service.
 - **Data protection:** views without personal data, row-level security that fails closed, a semantic layer instead of text-to-SQL, and a close look at providers, processing in the EU and telemetry.
 - **Models:** Claude, GPT, Gemini and Mistral, in both backends.
 - **Practice:** a traffic window that shows every message, fine-tuning of the defaults, and tests that run without a model.
+
+The difference in the data shapes much of the rest.
+For a live workshop, Manfred deliberately kept the data simple: one flat table with one row per purchased item, exported from BigQuery in that form.
+His agent may aggregate any column of it, read single rows, and compute further with [JSONata](https://jsonata.org/) expressions.
+AdventureWorksDW holds fictitious data, but it is built like a real data warehouse: the facts and their dimensions are spread over many tables, and next to them sit employees, customers as private persons and other data that has to stay out.
+That is why this demo needs a view that brings the tables together, and a semantic layer that only offers what someone has approved.
 
 ## What We Build
 
