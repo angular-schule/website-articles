@@ -8,6 +8,7 @@ mail2: shhdharmen@gmail.com
 twitter2: shhdharmen
 bio2: "Dharmen is a full stack JavaScript developer from Ahmedabad, India with core skills in JavaScript and CSS. He enjoys working with both Angular and React. Dharmen contributes to some open source projects and has also contributed to the documentation of angular-cli-ghpages. By the way, he is a foodie and loves listening to music, especially Hindi Pop music."
 published: 2020-01-13
+lastModified: 2026-12-03
 keywords:
   - Angular
   - Angular CLI
@@ -357,7 +358,7 @@ The following two are relevant for us:
   and makes this "installation access token" available as a secret. 
   This is great because there is no need to set up anything extra.
   Furthermore, the token's permissions are **limited to the repository** that contains the workflow.
-  The installation access token expires after 60 minutes.
+  The installation access token expires when the job finishes or after a maximum of 24 hours.
   GitHub fetches a token for each job, before the job begins.
   This is pretty awesome, because there are very limited possibilities of what a malicious person could take advantage of. For more information, see "[Authenticating with the GITHUB_TOKEN](https://help.github.com/en/actions/automating-your-workflow-with-github-actions/authenticating-with-the-github_token)".
 
@@ -366,37 +367,35 @@ The following two are relevant for us:
     However, this key would still be bound to one user and would grant write access to all repositories of the user, too.
     We do not recommend this option at all, because it's really not very common to maintain public keys on GitHub like one does this with tokens that were at least designed for the purpose of rights management... 
 
-In a perfect world the `GITHUB_TOKEN` would do all the work for us.
-However, for **public** repositories it doesn't have authorization to create any successive events,
-such as GitHub Pages builds.
-This means, we can actually push to our `gh-pages` branch using the `GITHUB_TOKEN` and all the changes would be visible in version control.
-But this would NOT trigger a GitHub Pages build so that the website would not change at all ([see issue #73](https://github.com/angular-schule/angular-cli-ghpages/issues/73#issuecomment-527405699) and [this comment](https://github.community/t5/GitHub-Actions/Github-action-not-triggering-gh-pages-upon-push/m-p/27454/highlight/true#M302)).
-To further confuse the situation, however, for **private repositories** the token works as desired...
+The `GITHUB_TOKEN` does all the work for us, in **public** and **private** repositories alike:
+we push to our `gh-pages` branch using the `GITHUB_TOKEN`, and GitHub builds the site ("pages build and deployment" in the **Actions** tab of the repository).
+However, its permissions end at the repository that contains the workflow.
+If we want to deploy to **another repository** (e.g. `<username>.github.io`), we need a personal access token.
 
 **TL;DR**  
 This table gives you an overview:
 
-| Token             | Private repos | Public repos | Protocol | Setup        | Security | 
-|-------------------|:-------------:|:------------:|----------|--------------|:--------:| 
-| `GITHUB_TOKEN`    | ✅️            | ❌️           | HTTPS    | Unnecessary  |    🤩   |
-| `GH_TOKEN`        | ✅️            | ✅️           | HTTPS    | Necessary    |    😐   |
-| (Private SSH Key) | ✅️            | ✅️           | SSH      | Necessary    |    😓   |
+| Token             | Private repos | Public repos | Other repos | Protocol | Setup        | Security | 
+|-------------------|:-------------:|:------------:|:-----------:|----------|--------------|:--------:| 
+| `GITHUB_TOKEN`    | ✅️            | ✅️           | ❌️          | HTTPS    | Unnecessary  |    🤩   |
+| `GH_TOKEN`        | ✅️            | ✅️           | ✅️          | HTTPS    | Necessary    |    😐   |
+| (Private SSH Key) | ✅️            | ✅️           | ✅️          | SSH      | Necessary    |    😓   |
 
-If you are using a private repository, the decision should be clear. 
-For free / public repositories you can use the personal access token and ideally consider the following tip.
+If you deploy to the repository that contains the workflow, the decision should be clear. 
+To deploy to another repository, you can use the personal access token and ideally consider the following tip.
 
-> **Extra tip:** If you want to use **public repos** and therefore use personal access tokens (known as `GH_TOKEN` or `PERSONAL_TOKEN`), we recommend to create an additional user account that is only dedicated to be used for deployments.
+> **Extra tip:** If you want to deploy to **another repository** and therefore use personal access tokens (known as `GH_TOKEN` or `PERSONAL_TOKEN`), we recommend to create an additional user account that is only dedicated to be used for deployments.
 > 
 >  Then this account should only get access to the repositories where there is something to deploy.
 > This increases security again and we have a sufficiently good solution for public repositories.
 
 
-### 5.2 Automate a public repo (via `GH_TOKEN`)
+### 5.2 Automate via a personal access token (`GH_TOKEN`)
 
 #### 5.2.1 Setup a Personal Access Token 
  
-If we are using a public repository (as described in the previous instructions),
-then we want to use a personal access token. The procedure is as following:
+If we want to deploy to another repository,
+then we need a personal access token. The procedure is as following:
 
 1. Create a [Personal Access Token **with repo access**](https://help.github.com/en/articles/creating-a-personal-access-token-for-the-command-line) and make sure to copy your new token to the clipboard.
    You won’t be able to see it again later! 
@@ -518,13 +517,11 @@ GitHub Actions usage is free for public repositories, as mentioned before.
 This action will run by itself the first time and each time when you push your changes to GitHub.
 
 
-### 5.3 Automate a private repo (via `GITHUB_TOKEN`)
+### 5.3 Automate via the `GITHUB_TOKEN`
 
-The following example is additional,
-because we have promised for this article that you do not have to pay a cent.
-As already said, the usage of a private repos with GitHub Actions and GitHub Pages is only possible from the pro plan and higher.
-However, the big advantage is that we do not have to spend any time and effort to set up a token.
-The `GITHUB_TOKEN` is already there and we do not need to bother with it at all.
+The following example works for public and private repositories, as long as we deploy to the repository that contains the workflow.
+The big advantage is that we do not have to spend any time and effort to set up a token.
+The `GITHUB_TOKEN` is already there, we only have to give it write access with `permissions: contents: write`.
 
 Behind the scenes, GitHub reuses an existing feature known as GitHub apps.
 In contrast to programs that authenticate with a "personal access token",
@@ -535,7 +532,7 @@ Awesome!
 
 > **ℹ️ Note**
 > 
-> As already mentioned above, the `GITHUB_TOKEN` (installation access token) will only trigger a release of a new website if the action runs in a **private repository**. In a public repo, a commit is generated, but the site does not change. See this [GitHub Community post](https://github.community/t5/GitHub-Actions/Github-action-not-triggering-gh-pages-upon-push/m-p/26869) for more info. If your repo is public, you must still use the `GH_TOKEN` (personal access token).
+> GitHub's documentation states that commits pushed with the `GITHUB_TOKEN` do not trigger a GitHub Pages build. Public repositories that deploy with angular-cli-ghpages and the `GITHUB_TOKEN`, such as [ngxpert/hot-toast](https://github.com/ngxpert/hot-toast/actions) and [mostafazke/ng-whiteboard](https://github.com/mostafazke/ng-whiteboard/actions), show a "pages build and deployment" run after every deploy. Should your site not be updated, use the `GH_TOKEN` (personal access token) as described in section 5.2.
 
 If you have not already done so, please read the text on general workflow usage.
 The workflow looks very similar, but now we must use the other token.
@@ -549,6 +546,8 @@ on: [push]
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
     - name: Checkout
