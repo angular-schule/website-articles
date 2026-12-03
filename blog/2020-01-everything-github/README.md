@@ -532,7 +532,10 @@ Awesome!
 
 > **ℹ️ Note**
 > 
-> GitHub's documentation states that commits pushed with the `GITHUB_TOKEN` do not trigger a GitHub Pages build. Public repositories that deploy with angular-cli-ghpages and the `GITHUB_TOKEN`, such as the [repository of this blog](https://github.com/angular-schule/website-articles/actions), show a "pages build and deployment" run after every deploy. Should your site not be updated, use the `GH_TOKEN` (personal access token) as described in section 5.2.
+> GitHub's documentation states that commits pushed with the `GITHUB_TOKEN` do not trigger a GitHub Pages build.
+> We can't confirm this: for us, the `GITHUB_TOKEN` works just fine.
+> The [repository of this blog](https://github.com/angular-schule/website-articles/actions) is public and deploys with angular-cli-ghpages and the `GITHUB_TOKEN`, and every deploy is followed by a "pages build and deployment" run that publishes the site.
+> Should your site not be updated nevertheless, use the `GH_TOKEN` (personal access token) as described in section 5.2.
 
 If you have not already done so, please read the text on general workflow usage.
 The workflow looks very similar, but now we must use the other token.
